@@ -23,7 +23,7 @@ Parameters:
 # ---------------------------------------------------------------------------
 Globals:
   Function:
-    CodeUri: src/entorno/
+    CodeUri: src/
     Runtime: python3.12
     Architectures:
       - arm64
@@ -119,7 +119,7 @@ Resources:
   EntornoFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: handler.lambda_handler
+      Handler: entorno.handler.lambda_handler
       Description: Devuelve colegios cercanos a una dirección de Madrid.
       Environment:
         Variables:
