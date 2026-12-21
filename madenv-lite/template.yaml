@@ -55,8 +55,6 @@ Resources:
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
-      VersioningConfiguration:
-        Status: Enabled
     # DeletionPolicy por defecto es Delete; con objetos dentro, sam delete fallará
     # → README explica vaciar el bucket antes de destruir.
 

@@ -23,3 +23,7 @@ build/
 .DS_Store
 
 # samconfig.toml se versiona intencionalmente (no contiene secretos)
+
+# Artefactos temporales de desarrollo (no versionarlos)
+*.txt
+!requirements*.txt

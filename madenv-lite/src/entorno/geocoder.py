@@ -4,15 +4,17 @@ Caché en DynamoDB con TTL de 30 días.
 
 Endpoint CartoCiudad:
   GET https://www.cartociudad.es/geocoder/api/geocoder/find?q=<direccion>
-  Respuesta: JSON con campos 'lat', 'lng', 'state' (0 = OK, otro = no encontrado)
+  Respuesta normal: JSON con 'lat', 'lng', 'state' (0 = OK), 'muniCode', etc.
+  Respuesta sin resultado: cuerpo vacío (b"") o JSON inválido.
 
 Variables de entorno requeridas:
   GEOCACHE_TABLE — nombre de la tabla DynamoDB de caché.
 """
 
+import json as _json
 import os
 import time
-from typing import Optional, Tuple
+from typing import Optional
 
 import boto3
 import httpx
@@ -24,11 +26,15 @@ import httpx
 CARTOCIUDAD_URL = "https://www.cartociudad.es/geocoder/api/geocoder/find"
 CARTOCIUDAD_TIMEOUT = 5  # segundos
 TTL_SECONDS = 30 * 86400  # 30 días
+MADRID_MUNI_CODE = "28079"
 
 # Cliente DynamoDB — se inicializa una sola vez (fuera del handler).
-# En Lambda, AWS_REGION es inyectada automáticamente por el runtime; no hace
-# falta declararla en el template (y hacerlo violaría la regla E3663 de cfn-lint).
+# En Lambda, AWS_REGION es inyectada automáticamente por el runtime.
 _ddb = boto3.resource("dynamodb", region_name=os.environ.get("AWS_REGION", "eu-north-1"))
+
+
+class NotMadridError(ValueError):
+    """La dirección geocodificada no pertenece al municipio de Madrid capital."""
 
 
 def _get_table():
@@ -36,28 +42,20 @@ def _get_table():
     return _ddb.Table(os.environ["GEOCACHE_TABLE"])
 
 
-def geocode(direccion: str) -> Optional[Tuple[float, float]]:
+def geocode(direccion: str) -> Optional[dict]:
     """
-    Convierte una dirección de Madrid en coordenadas (lat, lon).
+    Convierte una dirección en un dict con los datos de CartoCiudad, o None.
 
-    Flujo:
-      1. Normalizar la clave (lower + strip).
-      2. Consultar DynamoDB (GetItem).
-         - Cache hit  → devolver (lat, lon).
-         - Cache miss → llamar CartoCiudad.
-      3. CartoCiudad:
-         - 5xx / timeout → lanzar IOError.
-         - Sin resultado  → devolver None.
-         - OK             → guardar en DynamoDB con TTL → devolver (lat, lon).
+    Devuelve un dict con al menos:
+        lat, lng, tip_via, address, portalNumber, postalCode, muniCode
 
-    Parámetros:
-        direccion — cadena libre con la dirección de Madrid.
+    Devuelve None si:
+      - CartoCiudad devuelve cuerpo vacío o JSON inválido.
+      - CartoCiudad devuelve state != 0.
+      - lat/lng son None.
 
-    Devuelve:
-        (lat, lon) si se encontró, None si no existe.
-
-    Lanza:
-        IOError si CartoCiudad devuelve 5xx o timeout.
+    Lanza NotMadridError si muniCode != "28079" (Madrid capital).
+    Lanza IOError si CartoCiudad devuelve 5xx o supera el timeout.
     """
     clave = direccion.lower().strip()
     table = _get_table()
@@ -66,7 +64,8 @@ def geocode(direccion: str) -> Optional[Tuple[float, float]]:
     response = table.get_item(Key={"direccion": clave})
     item = response.get("Item")
     if item:
-        return float(item["lat"]), float(item["lon"])
+        # La caché almacena el dict completo serializado en "geo_data"
+        return _json.loads(item["geo_data"])
 
     # --- 2. Llamar CartoCiudad ---
     try:
@@ -77,23 +76,44 @@ def geocode(direccion: str) -> Optional[Tuple[float, float]]:
     except httpx.TimeoutException as exc:
         raise IOError("CartoCiudad no respondió en el tiempo límite") from exc
 
-    data = resp.json()
+    # Cuerpo vacío o JSON inválido → no encontrado
+    try:
+        raw = resp.text.strip()
+        if not raw:
+            return None
+        data = _json.loads(raw)
+    except _json.JSONDecodeError:
+        return None
 
-    # state != 0 significa sin resultado
+    # state != 0 o coordenadas ausentes → no encontrado
     if data.get("state", 1) != 0 or data.get("lat") is None:
         return None
 
-    lat = float(data["lat"])
-    lon = float(data["lng"])
+    # Solo Madrid capital
+    muni_code = str(data.get("muniCode", ""))
+    if muni_code != MADRID_MUNI_CODE:
+        raise NotMadridError(
+            f"La dirección pertenece al municipio '{data.get('muni', muni_code)}', "
+            f"no a Madrid capital (28079)."
+        )
+
+    geo_data = {
+        "lat": float(data["lat"]),
+        "lng": float(data["lng"]),
+        "tip_via": data.get("tip_via", ""),
+        "address": data.get("address", ""),
+        "portalNumber": data.get("portalNumber"),
+        "postalCode": data.get("postalCode", ""),
+        "muniCode": muni_code,
+    }
 
     # --- 3. Guardar en caché ---
     table.put_item(
         Item={
             "direccion": clave,
-            "lat": str(lat),
-            "lon": str(lon),
+            "geo_data": _json.dumps(geo_data),
             "ttl": int(time.time()) + TTL_SECONDS,
         }
     )
 
-    return lat, lon
+    return geo_data

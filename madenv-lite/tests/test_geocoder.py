@@ -5,6 +5,7 @@ CartoCiudad devuelve un objeto JSON con 'lat', 'lng' y 'state' (0 = OK).
 Los fixtures de httpx viven en conftest.py.
 """
 
+import json
 import os
 import time
 
@@ -48,9 +49,8 @@ def test_cache_miss_calls_cartociudad(monkeypatch, cartociudad_ok):
     result = geocoder_mod.geocode("Gran Vía 1, Madrid")
 
     assert result is not None
-    lat, lon = result
-    assert lat == pytest.approx(40.4168, abs=0.001)
-    assert lon == pytest.approx(-3.7038, abs=0.001)
+    assert result["lat"] == pytest.approx(40.4168, abs=0.001)
+    assert result["lng"] == pytest.approx(-3.7038, abs=0.001)
     # CartoCiudad debe haberse llamado una vez
     cartociudad_ok.assert_called_once()
 
@@ -66,8 +66,15 @@ def test_cache_hit_skips_cartociudad(monkeypatch, cartociudad_ok):
     table.put_item(
         Item={
             "direccion": "calle mayor 1",
-            "lat": "40.4154",
-            "lon": "-3.7074",
+            "geo_data": json.dumps({
+                "lat": 40.4154,
+                "lng": -3.7074,
+                "tip_via": "CALLE",
+                "address": "MAYOR",
+                "portalNumber": 1,
+                "postalCode": "28012",
+                "muniCode": "28079",
+            }),
             "ttl": int(time.time()) + 30 * 86400,
         }
     )
@@ -78,7 +85,10 @@ def test_cache_hit_skips_cartociudad(monkeypatch, cartociudad_ok):
 
     result = geocoder_mod.geocode("Calle Mayor 1")
 
-    assert result == pytest.approx((40.4154, -3.7074), abs=0.0001)
+    assert result is not None
+    # Debe devolver las coordenadas de la caché (Calle Mayor), no las de CartoCiudad
+    assert result["lat"] == pytest.approx(40.4154, abs=0.001)
+    assert result["lng"] == pytest.approx(-3.7074, abs=0.001)
     cartociudad_ok.assert_not_called()
 
 
@@ -100,6 +110,7 @@ def test_ttl_is_30_days(monkeypatch, cartociudad_ok):
 
     item = table.get_item(Key={"direccion": "gran vía 1, madrid"}).get("Item", {})
     assert "ttl" in item
+    assert "geo_data" in item
     ttl = int(item["ttl"])
     assert before + 29 * 86400 <= ttl <= after + 31 * 86400
 
@@ -155,3 +166,56 @@ def test_5xx_raises_ioerror(monkeypatch, cartociudad_error):
 
     with pytest.raises(IOError):
         geocoder_mod.geocode("Gran Vía 1, Madrid")
+
+
+@mock_aws
+def test_empty_body_returns_none(monkeypatch, cartociudad_empty_body):
+    """CartoCiudad devuelve cuerpo vacío (dirección inexistente) → None, no excepción."""
+    table_name = "geocache-empty-test"
+    monkeypatch.setenv("GEOCACHE_TABLE", table_name)
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "eu-north-1")
+    _make_table(table_name)
+
+    import importlib
+    import src.entorno.geocoder as geocoder_mod
+    importlib.reload(geocoder_mod)
+
+    result = geocoder_mod.geocode("xyzzy inexistente qwerty")
+    assert result is None
+
+
+@mock_aws
+def test_not_madrid_raises_error(monkeypatch, cartociudad_not_madrid):
+    """muniCode != '28079' → lanza NotMadridError."""
+    table_name = "geocache-notmadrid-test"
+    monkeypatch.setenv("GEOCACHE_TABLE", table_name)
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "eu-north-1")
+    _make_table(table_name)
+
+    import importlib
+    import src.entorno.geocoder as geocoder_mod
+    importlib.reload(geocoder_mod)
+
+    with pytest.raises(geocoder_mod.NotMadridError):
+        geocoder_mod.geocode("Calle Real 1, Alcobendas")
+
+
+@mock_aws
+def test_cache_stores_and_returns_full_geo_data(monkeypatch, cartociudad_ok):
+    """El dict devuelto contiene lat, lng, tip_via, address, portalNumber, postalCode."""
+    table_name = "geocache-fulldata-test"
+    monkeypatch.setenv("GEOCACHE_TABLE", table_name)
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "eu-north-1")
+    _make_table(table_name)
+
+    import importlib
+    import src.entorno.geocoder as geocoder_mod
+    importlib.reload(geocoder_mod)
+
+    result = geocoder_mod.geocode("Gran Vía 1, Madrid")
+
+    assert result is not None
+    for campo in ("lat", "lng", "tip_via", "address", "portalNumber", "postalCode"):
+        assert campo in result, f"Falta campo '{campo}' en el resultado"
+    assert result["lat"] == pytest.approx(40.4168, abs=0.001)
+    assert result["lng"] == pytest.approx(-3.7038, abs=0.001)

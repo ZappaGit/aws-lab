@@ -15,7 +15,7 @@ import boto3
 from aws_lambda_powertools import Logger, Tracer
 
 from .distances import find_nearby
-from .geocoder import geocode
+from .geocoder import NotMadridError, geocode
 
 # ---------------------------------------------------------------------------
 # Observabilidad
@@ -95,7 +95,20 @@ def lambda_handler(event: dict, context) -> dict:
 
     # --- Geocodificación (RF-02) ---
     try:
-        coords = geocode(direccion)
+        geo = geocode(direccion)
+    except NotMadridError:
+        logger.info("Dirección fuera de Madrid capital", extra={"direccion": direccion})
+        return _response(
+            422,
+            {
+                "error": "La dirección no pertenece a Madrid capital.",
+                "sugerencia": (
+                    "Este servicio solo cubre el municipio de Madrid capital (código 28079). "
+                    "Prueba con una dirección dentro de Madrid, "
+                    "por ejemplo: 'Calle Gran Vía 1, Madrid'."
+                ),
+            },
+        )
     except IOError as exc:
         logger.error("CartoCiudad no disponible", extra={"error": str(exc)})
         return _response(
@@ -106,7 +119,7 @@ def lambda_handler(event: dict, context) -> dict:
             },
         )
 
-    if coords is None:
+    if geo is None:
         logger.info("Dirección no encontrada", extra={"direccion": direccion})
         return _response(
             422,
@@ -119,7 +132,8 @@ def lambda_handler(event: dict, context) -> dict:
             },
         )
 
-    lat, lon = coords
+    lat = geo["lat"]
+    lon = geo["lng"]
 
     # --- Cálculo de distancias (RF-03) ---
     nearby = find_nearby(lat, lon, COLEGIOS)
@@ -134,6 +148,14 @@ def lambda_handler(event: dict, context) -> dict:
         {
             "query": direccion,
             "advertencia": ADVERTENCIA,
+            "direccion_geocodificada": {
+                "tip_via": geo.get("tip_via", ""),
+                "address": geo.get("address", ""),
+                "portalNumber": geo.get("portalNumber"),
+                "postalCode": geo.get("postalCode", ""),
+                "lat": lat,
+                "lng": lon,
+            },
             "colegios_500m": _enrich(nearby["500m"]),
             "colegios_1km": _enrich(nearby["1km"]),
         },

@@ -22,8 +22,11 @@ from moto import mock_aws
 _CARTOCIUDAD_FIND_RESPONSE = {
     "id": "13.PV.MUN_280790753478",
     "province": "Madrid",
+    "provinceCode": "28",
     "muni": "Madrid",
+    "muniCode": "28079",
     "type": "portal",
+    "tip_via": "CALLE",
     "address": "GRAN VIA",
     "postalCode": "28013",
     "lat": 40.4168,
@@ -38,6 +41,27 @@ _CARTOCIUDAD_NOT_FOUND_RESPONSE = {
     "stateMsg": "No results found",
     "lat": None,
     "lng": None,
+}
+
+# Respuesta real cuando la dirección no existe: CartoCiudad devuelve cuerpo vacío
+_CARTOCIUDAD_EMPTY_BODY = ""
+
+# Respuesta de CartoCiudad para una dirección fuera de Madrid capital
+_CARTOCIUDAD_NOT_MADRID_RESPONSE = {
+    "id": "13.PV.MUN_280650012345",
+    "province": "Madrid",
+    "provinceCode": "28",
+    "muni": "Alcobendas",
+    "muniCode": "28006",
+    "type": "portal",
+    "tip_via": "CALLE",
+    "address": "REAL",
+    "postalCode": "28100",
+    "lat": 40.5345,
+    "lng": -3.6435,
+    "portalNumber": 1,
+    "noNumber": False,
+    "state": 0,
 }
 
 
@@ -187,13 +211,22 @@ def dynamo_mock_with_hit(dynamo_mock):
     Como dynamo_mock pero con un ítem precargado para simular cache hit.
     La dirección normalizada 'calle mayor 1' apunta a Puerta del Sol.
     """
+    import json
     import time
 
+    geo_data = {
+        "lat": 40.4168,
+        "lng": -3.7038,
+        "tip_via": "CALLE",
+        "address": "MAYOR",
+        "portalNumber": 1,
+        "postalCode": "28012",
+        "muniCode": "28079",
+    }
     dynamo_mock.put_item(
         Item={
             "direccion": "calle mayor 1",
-            "lat": "40.4168",
-            "lon": "-3.7038",
+            "geo_data": json.dumps(geo_data),
             "ttl": int(time.time()) + 30 * 86400,
         }
     )
@@ -206,9 +239,10 @@ def cartociudad_ok(mocker):
     Mock de httpx.get que devuelve la respuesta real de CartoCiudad /find
     con coordenadas de la Puerta del Sol (40.4168, -3.7038).
     """
+    import json as _j
     mock_response = mocker.MagicMock()
     mock_response.status_code = 200
-    mock_response.json.return_value = _CARTOCIUDAD_FIND_RESPONSE
+    mock_response.text = _j.dumps(_CARTOCIUDAD_FIND_RESPONSE)
     mock_response.raise_for_status.return_value = None
     return mocker.patch("httpx.get", return_value=mock_response)
 
@@ -219,9 +253,10 @@ def cartociudad_not_found(mocker):
     Mock de httpx.get que devuelve HTTP 200 pero sin coordenadas válidas
     (state != 0, lat/lng None), simulando una dirección no encontrada.
     """
+    import json as _j
     mock_response = mocker.MagicMock()
     mock_response.status_code = 200
-    mock_response.json.return_value = _CARTOCIUDAD_NOT_FOUND_RESPONSE
+    mock_response.text = _j.dumps(_CARTOCIUDAD_NOT_FOUND_RESPONSE)
     mock_response.raise_for_status.return_value = None
     return mocker.patch("httpx.get", return_value=mock_response)
 
@@ -244,3 +279,31 @@ def cartociudad_error(mocker):
         response=mock_response,
     )
     return mocker.patch("httpx.get", side_effect=error)
+
+
+@pytest.fixture
+def cartociudad_empty_body(mocker):
+    """
+    Mock de httpx.get que devuelve HTTP 200 con cuerpo vacío,
+    tal como hace CartoCiudad cuando la dirección no existe.
+    Verificado con: find?q=xyzzy+inexistente+qwerty
+    """
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_response.text = _CARTOCIUDAD_EMPTY_BODY
+    mock_response.raise_for_status.return_value = None
+    return mocker.patch("httpx.get", return_value=mock_response)
+
+
+@pytest.fixture
+def cartociudad_not_madrid(mocker):
+    """
+    Mock de httpx.get que devuelve una dirección fuera de Madrid capital
+    (muniCode != '28079'), por ejemplo Alcobendas.
+    """
+    import json as _j
+    mock_response = mocker.MagicMock()
+    mock_response.status_code = 200
+    mock_response.text = _j.dumps(_CARTOCIUDAD_NOT_MADRID_RESPONSE)
+    mock_response.raise_for_status.return_value = None
+    return mocker.patch("httpx.get", return_value=mock_response)
