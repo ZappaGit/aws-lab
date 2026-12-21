@@ -1,0 +1,182 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  madenv-lite — Laboratorio AWS serverless.
+  Dado una dirección de Madrid, devuelve colegios cercanos a 500 m y 1 km.
+
+# ---------------------------------------------------------------------------
+# Parámetros
+# ---------------------------------------------------------------------------
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: Stage de API Gateway HTTP API.
+
+  ColegiosS3Key:
+    Type: String
+    Default: colegios_madrid.json
+    Description: Clave del objeto JSON de colegios en el bucket S3.
+
+# ---------------------------------------------------------------------------
+# Globals — se aplican a todas las funciones Lambda
+# ---------------------------------------------------------------------------
+Globals:
+  Function:
+    CodeUri: src/entorno/
+    Runtime: python3.12
+    Architectures:
+      - arm64
+    Timeout: 15
+    MemorySize: 512
+    Tracing: Active
+    Environment:
+      Variables:
+        POWERTOOLS_SERVICE_NAME: madenv-lite
+        LOG_LEVEL: INFO
+
+# ---------------------------------------------------------------------------
+# Recursos
+# ---------------------------------------------------------------------------
+Resources:
+
+  # -------------------------------------------------------------------------
+  # S3 — almacenamiento del JSON de colegios
+  # -------------------------------------------------------------------------
+  ColegiosBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+    # DeletionPolicy por defecto es Delete; con objetos dentro, sam delete fallará
+    # → README explica vaciar el bucket antes de destruir.
+
+  # -------------------------------------------------------------------------
+  # DynamoDB — caché de geocodificación (on-demand, TTL 30 días)
+  # -------------------------------------------------------------------------
+  GeoCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: direccion
+          AttributeType: S
+      KeySchema:
+        - AttributeName: direccion
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # -------------------------------------------------------------------------
+  # CloudWatch Logs — Lambda
+  # -------------------------------------------------------------------------
+  EntornoFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${EntornoFunction}
+      RetentionInDays: 7
+
+  # -------------------------------------------------------------------------
+  # CloudWatch Logs — API Gateway access logs
+  # -------------------------------------------------------------------------
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/apigateway/madenv-lite-${StageName}
+      RetentionInDays: 7
+
+  # -------------------------------------------------------------------------
+  # API Gateway HTTP API
+  # -------------------------------------------------------------------------
+  EntornoApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        Format: >-
+          {"requestId":"$context.requestId","ip":"$context.identity.sourceIp",
+           "method":"$context.httpMethod","path":"$context.path",
+           "status":"$context.status","responseLength":"$context.responseLength",
+           "integrationLatency":"$context.integrationLatency"}
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  # -------------------------------------------------------------------------
+  # Lambda
+  # -------------------------------------------------------------------------
+  EntornoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.lambda_handler
+      Description: Devuelve colegios cercanos a una dirección de Madrid.
+      Environment:
+        Variables:
+          COLEGIOS_BUCKET: !Ref ColegiosBucket
+          COLEGIOS_KEY: !Ref ColegiosS3Key
+          GEOCACHE_TABLE: !Ref GeoCacheTable
+      # Políticas gestionadas por SAM — se complementan con la inline a continuación
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - AWSXRayDaemonWriteAccess
+      Events:
+        GetEntorno:
+          Type: HttpApi
+          Properties:
+            Path: /entorno
+            Method: GET
+            ApiId: !Ref EntornoApi
+
+  # -------------------------------------------------------------------------
+  # IAM — política inline de mínimo privilegio
+  # Restricción a ARN exacto de S3 y DynamoDB, que las managed policies de SAM
+  # no expresan con este nivel de granularidad.
+  # -------------------------------------------------------------------------
+  EntornoFunctionExtraPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: madenv-lite-minimal
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: S3ReadColegios
+            Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub "arn:aws:s3:::${ColegiosBucket}/${ColegiosS3Key}"
+          - Sid: DynamoGeoCacheRW
+            Effect: Allow
+            Action:
+              - dynamodb:GetItem
+              - dynamodb:PutItem
+            Resource: !GetAtt GeoCacheTable.Arn
+      Roles:
+        - !Ref EntornoFunctionRole
+
+# ---------------------------------------------------------------------------
+# Outputs
+# ---------------------------------------------------------------------------
+Outputs:
+  ApiEndpoint:
+    Description: URL del endpoint GET /entorno
+    Value: !Sub "https://${EntornoApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/entorno"
+
+  ColegiosBucketName:
+    Description: Nombre del bucket S3 que contiene el JSON de colegios
+    Value: !Ref ColegiosBucket
+
+  GeoCacheTableName:
+    Description: Nombre de la tabla DynamoDB de caché de geocodificación
+    Value: !Ref GeoCacheTable

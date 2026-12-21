@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "madenv-lite",
+    "description": "Colección de tests para el API madenv-lite.\nActualiza la variable 'base_url' con el endpoint obtenido del output 'ApiEndpoint' de sam deploy.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://TODO.execute-api.eu-north-1.amazonaws.com/prod",
+      "type": "string",
+      "description": "Reemplaza TODO con el ID de tu API Gateway tras el despliegue."
+    }
+  ],
+  "item": [
+    {
+      "name": "1 — 200 dirección válida",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/entorno?direccion=Calle Gran Vía 1, Madrid",
+          "host": ["{{base_url}}"],
+          "path": ["entorno"],
+          "query": [
+            { "key": "direccion", "value": "Calle Gran Vía 1, Madrid" }
+          ]
+        },
+        "description": "Dirección válida en Madrid. Espera 200 con colegios_500m, colegios_1km y advertencia."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function() { pm.response.to.have.status(200); });",
+              "pm.test('Body tiene colegios_500m', function() {",
+              "  var body = pm.response.json();",
+              "  pm.expect(body).to.have.property('colegios_500m');",
+              "  pm.expect(body.colegios_500m).to.be.an('array');",
+              "});",
+              "pm.test('Body tiene colegios_1km', function() {",
+              "  var body = pm.response.json();",
+              "  pm.expect(body).to.have.property('colegios_1km');",
+              "  pm.expect(body.colegios_1km).to.be.an('array');",
+              "});",
+              "pm.test('Body tiene advertencia', function() {",
+              "  var body = pm.response.json();",
+              "  pm.expect(body).to.have.property('advertencia');",
+              "  pm.expect(body.advertencia).to.include('proximidad');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — 400 sin parámetro",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/entorno",
+          "host": ["{{base_url}}"],
+          "path": ["entorno"]
+        },
+        "description": "Sin el parámetro 'direccion'. Espera 400 con campo sugerencia."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function() { pm.response.to.have.status(400); });",
+              "pm.test('Body tiene sugerencia', function() {",
+              "  var body = pm.response.json();",
+              "  pm.expect(body).to.have.property('sugerencia');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — 400 parámetro vacío",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/entorno?direccion=",
+          "host": ["{{base_url}}"],
+          "path": ["entorno"],
+          "query": [
+            { "key": "direccion", "value": "" }
+          ]
+        },
+        "description": "Parámetro 'direccion' presente pero vacío. Espera 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function() { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 — 422 dirección no encontrada",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/entorno?direccion=Calle Inexistente 999999 Madrid",
+          "host": ["{{base_url}}"],
+          "path": ["entorno"],
+          "query": [
+            { "key": "direccion", "value": "Calle Inexistente 999999 Madrid" }
+          ]
+        },
+        "description": "Dirección que CartoCiudad no puede geocodificar. Espera 422 con sugerencia."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', function() { pm.response.to.have.status(422); });",
+              "pm.test('Body tiene sugerencia', function() {",
+              "  var body = pm.response.json();",
+              "  pm.expect(body).to.have.property('sugerencia');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 — 400 dirección demasiado larga (201 chars)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/entorno?direccion=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": ["{{base_url}}"],
+          "path": ["entorno"],
+          "query": [
+            {
+              "key": "direccion",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        },
+        "description": "Dirección de 201 caracteres. Espera 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function() { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

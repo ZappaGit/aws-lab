@@ -1,0 +1,2 @@
+aws-lambda-powertools[tracer]>=2.30.0
+httpx>=0.27.0

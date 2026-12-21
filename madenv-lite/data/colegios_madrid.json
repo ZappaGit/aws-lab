@@ -1,0 +1,308 @@
+{
+  "fuente": "Portal de Datos Abiertos del Ayuntamiento de Madrid — Centros educativos en Madrid",
+  "url_origen": "https://datos.madrid.es/egob/catalogo/300614-0-centros-educativos.csv",
+  "licencia": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "fecha_descarga": "2026-12-21",
+  "centros": [
+    {
+      "nombre": "Colegio Patrocinio de San José",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.45013907357042,
+      "longitud": -3.6966077126901413
+    },
+    {
+      "nombre": "Colegio Británico  British Council Infants School El Viso",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.45324993377517,
+      "longitud": -3.6200989842514844
+    },
+    {
+      "nombre": "Colegio Trabenco",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.37056007888366,
+      "longitud": -3.658411123895035
+    },
+    {
+      "nombre": "Colegio San Eulogio",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.3747912316543,
+      "longitud": -3.6215348343604767
+    },
+    {
+      "nombre": "Colegio Público San Ildefonso",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.41307968243987,
+      "longitud": -3.712170272137244
+    },
+    {
+      "nombre": "Colegio Público Dámaso Alonso",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.34604471386465,
+      "longitud": -3.7089567302070083
+    },
+    {
+      "nombre": "Colegio Nuestra Señora de Loreto. Calle Príncipe de Vergara",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.42808580922879,
+      "longitud": -3.6797321233510596
+    },
+    {
+      "nombre": "Escuela Infantil Tania Jardin",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.38828632554722,
+      "longitud": -3.657476206650216
+    },
+    {
+      "nombre": "Colegio Mater Salvatoris",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.46463233373124,
+      "longitud": -3.772021290144723
+    },
+    {
+      "nombre": "Instituto de Educación Secundaria (IES) Santa Teresa de Jesús",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/InstitutosEnseñanzaSecundaria",
+      "latitud": 40.420551878917195,
+      "longitud": -3.7101037183250414
+    },
+    {
+      "nombre": "Escuela Infantil Los Angelotes Siglo XXI, SLU",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.44995690994581,
+      "longitud": -3.661579304523099
+    },
+    {
+      "nombre": "Colegio Cenit",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.431673762601896,
+      "longitud": -3.643102660277916
+    },
+    {
+      "nombre": "Colegio BrotMadrid",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.378170048924176,
+      "longitud": -3.7648792558014312
+    },
+    {
+      "nombre": "Colegio Nuestra Señora de Fátima. Calle Alcalá",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.432594065961545,
+      "longitud": -3.6509044490781974
+    },
+    {
+      "nombre": "Colegio Público República de Venezuela",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.38358402272625,
+      "longitud": -3.713626711959121
+    },
+    {
+      "nombre": "Colegio Pureza de María",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.408098996245066,
+      "longitud": -3.668181603054124
+    },
+    {
+      "nombre": "Escuela Infantil Parque de Hortaleza",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.47329815945445,
+      "longitud": -3.6442192191514455
+    },
+    {
+      "nombre": "Colegio Británico Internacional. International School Of Madrid. C/ Rosa Jardón",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.46579655352341,
+      "longitud": -3.6706403333547106
+    },
+    {
+      "nombre": "Instituto de Educación Secundaria (IES) Ana Frank",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/InstitutosEnseñanzaSecundaria",
+      "latitud": 40.451302606743475,
+      "longitud": -3.7680058212788845
+    },
+    {
+      "nombre": "Colegio Público Nuestra Señora del Lucero",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.40242068072587,
+      "longitud": -3.7410476655898712
+    },
+    {
+      "nombre": "Escuela Infantil Little Jungle",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.402573035414164,
+      "longitud": -3.608414857220928
+    },
+    {
+      "nombre": "Colegio Público Sagunto",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.34116249559141,
+      "longitud": -3.6849106315684015
+    },
+    {
+      "nombre": "Escuela infantil municipal Altair",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.37813189249392,
+      "longitud": -3.7687005492302084
+    },
+    {
+      "nombre": "Instituto de Educación Secundaria (IES) San Isidro",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/InstitutosEnseñanzaSecundaria",
+      "latitud": 40.41263139194005,
+      "longitud": -3.707415693273498
+    },
+    {
+      "nombre": "Colegio Valdecás",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.38829756013783,
+      "longitud": -3.6618238780874615
+    },
+    {
+      "nombre": "Centro de Enseñanza Pablo VI. Instituto Católico de Estudios (ICE)",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.461629590269965,
+      "longitud": -3.6981146452736002
+    },
+    {
+      "nombre": "Colegio Público Guindalera",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.437285997697046,
+      "longitud": -3.6670202290755864
+    },
+    {
+      "nombre": "Escuela Infantil los Compañeros",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.391718903702795,
+      "longitud": -3.636524756683607
+    },
+    {
+      "nombre": "Escuela Infantil Comendadoras de Santiago",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.4273968151307,
+      "longitud": -3.708949668437218
+    },
+    {
+      "nombre": "Colegio Público Gabriela Mistral",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.50774206131332,
+      "longitud": -3.6675525270094127
+    },
+    {
+      "nombre": "Colegio Público República de Chile",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.42809852476456,
+      "longitud": -3.6247839198679577
+    },
+    {
+      "nombre": "Escuela Infantil Coco",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.38268180414603,
+      "longitud": -3.746651126405099
+    },
+    {
+      "nombre": "Colegio neerlandés Nederlandstalige School Madrid",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.470286632464095,
+      "longitud": -3.6637723512063873
+    },
+    {
+      "nombre": "Escuela Infantil El Tren de los Niños II",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.478536866182104,
+      "longitud": -3.6750024945360797
+    },
+    {
+      "nombre": "Colegio Nuestra Señora de la Merced. Calle Zaida",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.39247289490103,
+      "longitud": -3.73568351648087
+    },
+    {
+      "nombre": "Escuela Infantil Eduqa Las Tablas",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.49218613125773,
+      "longitud": -3.671788003444475
+    },
+    {
+      "nombre": "Escuela Infantil CSIC (Consejo Superior de Investigaciones Científicas)",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.44318816255785,
+      "longitud": -3.686805888254794
+    },
+    {
+      "nombre": "Colegio Santa María del Camino",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.46862078165276,
+      "longitud": -3.735098296301845
+    },
+    {
+      "nombre": "Colegio Divino Corazón",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.469179592928505,
+      "longitud": -3.7002350782912776
+    },
+    {
+      "nombre": "Escuela infantil municipal Escuelas de San Antón",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.42378301276458,
+      "longitud": -3.6987856754744657
+    },
+    {
+      "nombre": "Escuela Infantil Santa Elena",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.395771288480276,
+      "longitud": -3.7619489914541604
+    },
+    {
+      "nombre": "Colegio Público Blas de Otero",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.38124773778207,
+      "longitud": -3.6119692564174404
+    },
+    {
+      "nombre": "Escuela Infantil El Sur",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.3491955707943,
+      "longitud": -3.6989808154440773
+    },
+    {
+      "nombre": "Colegio Madre de Dios",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.45420066030687,
+      "longitud": -3.6567502034234245
+    },
+    {
+      "nombre": "Escuela Infantil Valle de Oro",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPublicas",
+      "latitud": 40.38836276293369,
+      "longitud": -3.730313330009253
+    },
+    {
+      "nombre": "Escuela Infantil  Nido (Alemán)",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.448748447116756,
+      "longitud": -3.688029952012335
+    },
+    {
+      "nombre": "Escuela Infantil El Arrullo VI",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/EscuelasInfantilesPrivadasGuarderias",
+      "latitud": 40.377246295910794,
+      "longitud": -3.61900111210019
+    },
+    {
+      "nombre": "Instituto de Educación Secundaria (IES) Iturralde",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/InstitutosEnseñanzaSecundaria",
+      "latitud": 40.386012038462624,
+      "longitud": -3.751306277710789
+    },
+    {
+      "nombre": "Colegio Público Menéndez Pidal",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPublicos",
+      "latitud": 40.400540243883796,
+      "longitud": -3.6411565174428118
+    },
+    {
+      "nombre": "Colegio La Salle-La Paloma - Fundación Lara",
+      "tipo": "/contenido/entidadesYorganismos/CentrosEducacion/ColegiosPrivadosConcertados",
+      "latitud": 40.40813563191565,
+      "longitud": -3.711858874738309
+    }
+  ]
+}

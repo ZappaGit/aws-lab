@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# SAM build artifacts
+.aws-sam/
+
+# Variables de entorno locales (nunca credenciales en el repo)
+.env
+.env.*
+
+# IDEs
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# samconfig.toml se versiona intencionalmente (no contiene secretos)

@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\dgizq\dev\aws-lab\madenv-lite\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\dgizq\dev\aws-lab
+plugins: anyio-4.16.0, mock-3.17.0
+collecting ... collected 10 items
+
+madenv-lite/tests/test_distances.py::TestHaversine::test_known_points_sol_to_mayor PASSED [ 10%]
+madenv-lite/tests/test_distances.py::TestHaversine::test_same_point_is_zero PASSED [ 20%]
+madenv-lite/tests/test_distances.py::TestHaversine::test_returns_float PASSED [ 30%]
+madenv-lite/tests/test_distances.py::TestHaversine::test_symmetry PASSED [ 40%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_splits_radii_correctly PASSED [ 50%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_empty_when_no_nearby PASSED [ 60%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_sorted_by_distance_ascending PASSED [ 70%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_exactly_500m_goes_to_500m_bucket PASSED [ 80%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_result_includes_distancia_metros PASSED [ 90%]
+madenv-lite/tests/test_distances.py::TestFindNearby::test_result_preserves_original_fields PASSED [100%]
+
+============================= 10 passed in 0.10s ==============================
